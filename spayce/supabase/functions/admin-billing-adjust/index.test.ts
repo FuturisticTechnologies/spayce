@@ -5,6 +5,9 @@ let handler!: (req: Request) => Promise<Response>;
 (Deno as unknown as { serve: unknown }).serve = (h: typeof handler) => {
   handler = h;
 };
+// createClient throws on empty config; dummy values only, no network calls are made.
+Deno.env.set("SUPABASE_URL", "http://localhost:54321");
+Deno.env.set("SUPABASE_ANON_KEY", "dummy-anon-key");
 await import("./index.ts");
 
 const url = "http://localhost/admin-billing-adjust";
