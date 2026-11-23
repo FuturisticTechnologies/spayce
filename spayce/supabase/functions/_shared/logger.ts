@@ -12,7 +12,7 @@ const aws = region && group && key && secret
   ? new AwsClient({ accessKeyId: key, secretAccessKey: secret, region, service: "logs" })
   : null;
 
-async function cw(action: string, body: Record<string, unknown>) {
+function cw(action: string, body: Record<string, unknown>) {
   return aws!.fetch(`https://logs.${region}.amazonaws.com/`, {
     method: "POST",
     headers: { "Content-Type": "application/x-amz-json-1.1", "X-Amz-Target": `Logs_20140328.${action}` },
