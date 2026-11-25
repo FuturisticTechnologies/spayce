@@ -3,7 +3,7 @@ variable "environment" { type = string }
 
 variable "log_retention_days" {
   type    = number
-  default = 90
+  default = 365
 }
 
 # Wiring from modules/service

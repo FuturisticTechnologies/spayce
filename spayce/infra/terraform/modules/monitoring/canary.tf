@@ -14,13 +14,28 @@ resource "aws_s3_bucket_public_access_block" "canary" {
   restrict_public_buckets = true
 }
 
-resource "aws_s3_bucket_lifecycle_configuration" "canary" {
+resource "aws_s3_bucket_versioning" "canary" {
   bucket = aws_s3_bucket.canary.id
+  versioning_configuration { status = "Enabled" }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "canary" {
+  bucket = aws_s3_bucket.canary.id
+  rule {
+    apply_server_side_encryption_by_default { sse_algorithm = "aws:kms" }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "canary" {
+  bucket     = aws_s3_bucket.canary.id
+  depends_on = [aws_s3_bucket_versioning.canary]
   rule {
     id     = "expire-artifacts"
     status = "Enabled"
     filter {}
     expiration { days = var.log_retention_days }
+    noncurrent_version_expiration { noncurrent_days = 7 }
+    abort_incomplete_multipart_upload { days_after_initiation = 7 }
   }
 }
 

@@ -41,6 +41,9 @@ resource "aws_lambda_function" "slack" {
   filename         = data.archive_file.slack.output_path
   source_code_hash = data.archive_file.slack.output_base64sha256
   timeout          = 10
+  # Concurrency cap and X-Ray tracing for the forwarder
+  reserved_concurrent_executions = 2
+  tracing_config { mode = "Active" }
   environment {
     variables = { SLACK_WEBHOOK_URL = var.slack_webhook_url, ENVIRONMENT = var.environment }
   }
