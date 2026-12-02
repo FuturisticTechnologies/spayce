@@ -1,0 +1,10 @@
+title = "spayce gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder bearer tokens in the billing API test guide (not real secrets)"
+paths = ['''spayce/supabase/BILLING_API_TEST_GUIDE\.md''']
+regexes = ['''Bearer (YOUR|ADMIN)_AUTH_TOKEN''']
+condition = "AND"
