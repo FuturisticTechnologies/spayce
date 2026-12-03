@@ -1,0 +1,36 @@
+name: Deploy Mobile
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+jobs:
+  eas-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Secrets are scoped to the chosen environment; production requires reviewer approval.
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: spayce/mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: spayce/mobile/package-lock.json
+      - run: npm ci
+      - run: npx eas-cli@latest update --branch "${{ inputs.environment }}" --message "${{ github.sha }}" --non-interactive
