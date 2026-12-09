@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text, View } from "react-native";
+import { type StyleProp, StyleSheet, Text, View, type ImageStyle, type ViewStyle } from "react-native";
 import { colors } from "../../theme/colors";
 
 type Props = {
@@ -7,6 +7,7 @@ type Props = {
   name: string | null | undefined;
   email: string | null | undefined;
   size?: number;
+  style?: StyleProp<ViewStyle & ImageStyle>;
 };
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string {
@@ -25,14 +26,14 @@ function initialsFrom(name: string | null | undefined, email: string | null | un
   return "?";
 }
 
-export function AvatarWithInitials({ uri, name, email, size = 48 }: Props) {
+export function AvatarWithInitials({ uri, name, email, size = 48, style }: Props) {
   const letter = initialsFrom(name, email);
 
   if (uri) {
     return (
       <Image
         source={{ uri }}
-        style={[styles.image, { width: size, height: size, borderRadius: size / 2 }]}
+        style={[styles.image, { width: size, height: size, borderRadius: size / 2 }, style]}
         contentFit="cover"
         accessibilityLabel={name ?? email ?? "Profile photo"}
         transition={200}
@@ -42,7 +43,7 @@ export function AvatarWithInitials({ uri, name, email, size = 48 }: Props) {
 
   return (
     <View
-      style={[styles.fallback, { width: size, height: size, borderRadius: size / 2 }]}
+      style={[styles.fallback, { width: size, height: size, borderRadius: size / 2 }, style]}
       accessibilityRole="image"
       accessibilityLabel={`${letter} avatar`}
     >

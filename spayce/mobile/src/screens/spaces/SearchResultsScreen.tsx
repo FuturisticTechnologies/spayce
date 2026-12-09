@@ -80,7 +80,7 @@ export function SearchResultsScreen({ route, navigation }: any) {
         )}
 
         <Text style={styles.specsExcerpt} numberOfLines={2}>
-          "{item.specsExcerpt}"
+          &quot;{item.specsExcerpt}&quot;
         </Text>
 
         {/* Actions */}
@@ -131,7 +131,7 @@ export function SearchResultsScreen({ route, navigation }: any) {
             </View>
             <Text style={styles.emptyTitle}>No matching spaces found</Text>
             <Text style={styles.emptyHint}>
-              We couldn't find any travellers matching your exact filters right now.
+              We couldn&apos;t find any travellers matching your exact filters right now.
             </Text>
             
             <View style={styles.suggestionsBox}>

@@ -59,6 +59,8 @@ export function CreateSpaceScreen({ navigation }: any) {
   const [publishedWalletState, setPublishedWalletState] = useState<import("../../types/wallet").WalletState | null>(null);
   const [isCheckingOverlap, setIsCheckingOverlap] = useState(false);
 
+  const { walletState, walletLoading, refreshWallet } = useWalletState();
+
   // Reset form when screen is focused
   useFocusEffect(
     useCallback(() => {
@@ -85,8 +87,6 @@ export function CreateSpaceScreen({ navigation }: any) {
       refreshWallet();
     }, [refreshWallet])
   );
-
-  const { walletState, walletLoading, refreshWallet } = useWalletState();
 
   const updateForm = (key: keyof typeof form, value: any) => {
     setForm((prev) => {
@@ -633,6 +633,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   btnPrimary: { backgroundColor: colors.primary },
+  btnDisabled: { opacity: 0.5 },
   btnPrimaryText: { color: "#fff", fontSize: 16, fontWeight: "700" },
   btnSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },
   btnSecondaryText: { color: colors.primary, fontSize: 16, fontWeight: "700" },
