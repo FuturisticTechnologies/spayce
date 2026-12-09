@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~55.0.9",
+    "@expo/vector-icons": "^15.0.2",
     "@react-native-community/datetimepicker": "8.6.0",
     "@react-native-picker/picker": "2.11.4",
     "@react-navigation/bottom-tabs": "^7.15.9",
@@ -23,14 +24,14 @@
     "@supabase/supabase-js": "^2.49.1",
     "expo": "~55.0.15",
     "expo-asset": "~55.0.15",
-    "expo-dev-client": "~55.0.28",
+    "expo-dev-client": "~55.0.41",
     "expo-font": "~55.0.6",
-    "expo-image": "~55.0.8",
-    "expo-secure-store": "~55.0.13",
-    "expo-status-bar": "~55.0.5",
+    "expo-image": "~55.0.11",
+    "expo-secure-store": "~55.0.18",
+    "expo-status-bar": "~55.0.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "react-native": "0.83.4",
+    "react-native": "0.83.10",
     "react-native-safe-area-context": "~5.6.2",
     "react-native-screens": "~4.23.0",
     "react-native-web": "^0.21.0"
@@ -46,5 +47,16 @@
     "jest-expo": "~55.0.0",
     "jest-junit": "^16.0.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "zod": "^4.6.7",
+    "image-size": "^2.3.0"
+  },
+  "expo": {
+    "doctor": {
+      "appConfigFieldsNotSyncedCheck": {
+        "enabled": false
+      }
+    }
   }
 }
