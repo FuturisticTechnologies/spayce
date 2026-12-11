@@ -1,0 +1,61 @@
+name: Supabase CI
+
+on:
+  pull_request:
+    paths:
+      - 'spayce/supabase/**'
+      - '.github/workflows/supabase-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'spayce/supabase/**'
+      - '.github/workflows/supabase-ci.yml'
+
+concurrency:
+  group: supabase-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  migration-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check migration filenames are unique and ordered
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: bash spayce/supabase/scripts/check-migrations.sh
+
+  edge-functions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno check spayce/supabase/functions/*/index.ts
+      - run: deno lint spayce/supabase/functions
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: spayce
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,storage-api,inbucket
+      - name: Replay all migrations + seed on a clean DB
+        run: supabase db reset
+      - run: supabase db lint --level error --fail-on error
+      - name: pgTAP tests
+        run: supabase test db
