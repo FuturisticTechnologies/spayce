@@ -31,7 +31,7 @@ export default async function TransactionsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(txns ?? []).map((t: any) => (
+            {(txns ?? []).map((t) => (
               <tr key={t.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <Link href={`/users/${t.user_id}`} className="text-indigo-600 hover:underline font-mono text-xs">

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-const updateUserById = vi.fn().mockResolvedValue({ error: null })
+const updateUserById = vi.hoisted(() => vi.fn().mockResolvedValue({ error: null }))
 vi.mock('../lib/supabase', () => ({
   supabaseAdmin: { auth: { admin: { updateUserById } } },
 }))

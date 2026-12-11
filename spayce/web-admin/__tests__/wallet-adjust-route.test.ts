@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-const adjustWallet = vi.fn().mockResolvedValue({ error: null })
+const adjustWallet = vi.hoisted(() => vi.fn().mockResolvedValue({ error: null }))
 vi.mock('@/lib/admin-queries', () => ({ adjustWallet }))
 
 import { POST } from '../app/api/wallets/[userId]/adjust/route'

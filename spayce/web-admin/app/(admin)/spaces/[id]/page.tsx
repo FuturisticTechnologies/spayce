@@ -15,7 +15,7 @@ export default async function SpaceDetailPage({ params }: Props) {
   const { data: space, error } = await getSpaceById(id)
   if (error || !space) return notFound()
 
-  const s = space as any
+  const s = space
 
   return (
     <div className="max-w-3xl">

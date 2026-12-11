@@ -33,7 +33,7 @@ export default async function WalletsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(wallets ?? []).map((w: any) => (
+            {(wallets ?? []).map((w) => (
               <tr key={w.user_id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium text-gray-900">
                   {w.profiles?.display_name ?? <span className="text-gray-400 font-mono text-xs">{w.user_id.slice(0, 8)}…</span>}

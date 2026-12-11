@@ -15,7 +15,7 @@ export default async function RequestDetailPage({ params }: Props) {
   const { data: request, error } = await getRequestById(id)
   if (error || !request) return notFound()
 
-  const r = request as any
+  const r = request
 
   return (
     <div className="max-w-3xl">
