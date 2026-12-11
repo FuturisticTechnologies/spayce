@@ -21,5 +21,10 @@ while IFS= read -r f; do
   fi
 done < <(grep -rliIE "service[_-]?role" "${EXCL[@]}" --include=*.ts --include=*.tsx spayce/web-admin)
 
+echo "4) CI workflows must never be given the service-role key as a secret"
+if grep -rnIE "secrets\.[A-Z0-9_]*SERVICE_?ROLE" .github/workflows; then
+  fail=1
+fi
+
 if [ "$fail" -ne 0 ]; then echo "FAILED: service-role key exposure risk"; exit 1; fi
 echo "OK"
