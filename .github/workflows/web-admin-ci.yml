@@ -44,7 +44,7 @@ jobs:
           cache-dependency-path: spayce/web-admin/package-lock.json
 
       - name: Cache Next.js build cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: spayce/web-admin/.next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('spayce/web-admin/package-lock.json') }}-${{ hashFiles('spayce/web-admin/**/*.ts', 'spayce/web-admin/**/*.tsx') }}
