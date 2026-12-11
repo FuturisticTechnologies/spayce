@@ -41,6 +41,15 @@ jobs:
           deno-version: v2.x
       - run: deno check spayce/supabase/functions/*/index.ts
       - run: deno lint spayce/supabase/functions
+      - name: Deno tests (JUnit report)
+        run: deno test --allow-env --allow-net --junit-path=deno-junit.xml spayce/supabase/functions
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: edge-functions-junit
+          path: deno-junit.xml
+          if-no-files-found: ignore
 
   database:
     runs-on: ubuntu-latest
