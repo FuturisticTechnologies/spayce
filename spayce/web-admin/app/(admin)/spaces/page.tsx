@@ -41,7 +41,7 @@ export default async function SpacesPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(spaces ?? []).map((s: any) => (
+            {(spaces ?? []).map((s) => (
               <tr key={s.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium text-gray-900">{s.title}</td>
                 <td className="px-4 py-3 text-gray-500">{s.profiles?.display_name ?? '—'}</td>

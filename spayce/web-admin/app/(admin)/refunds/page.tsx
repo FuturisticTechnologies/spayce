@@ -40,7 +40,7 @@ export default async function RefundsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(actions ?? []).map((a: any) => (
+            {(actions ?? []).map((a) => (
               <tr key={a.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <Link href={`/users/${a.target_user_id}`} className="text-indigo-600 hover:underline font-mono text-xs">

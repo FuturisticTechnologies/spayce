@@ -41,7 +41,7 @@ export default async function RequestsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(requests ?? []).map((r: any) => (
+            {(requests ?? []).map((r) => (
               <tr key={r.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-medium text-gray-900">{r.title}</td>
                 <td className="px-4 py-3 text-gray-500">{r.profiles?.display_name ?? '—'}</td>

@@ -159,7 +159,7 @@ export function MyRequestsSentScreen({ navigation }: any) {
           <View style={styles.emptyContainer}>
             <Ionicons name="paper-plane-outline" size={48} color={colors.textMuted} />
             <Text style={styles.emptyTitle}>No requests sent</Text>
-            <Text style={styles.emptyHint}>You haven't enquired about any spaces yet.</Text>
+            <Text style={styles.emptyHint}>You haven&apos;t enquired about any spaces yet.</Text>
           </View>
         }
       />

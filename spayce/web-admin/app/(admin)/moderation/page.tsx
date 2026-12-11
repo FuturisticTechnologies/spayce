@@ -47,7 +47,7 @@ export default async function ModerationPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(reports ?? []).map((r: any) => (
+            {(reports ?? []).map((r) => (
               <tr key={r.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <Link href={`/users/${r.reporter_id}`} className="text-indigo-600 hover:underline">

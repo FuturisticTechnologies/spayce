@@ -95,7 +95,7 @@ export function DashboardScreen({ navigation }: Props) {
           unreadCount={counts?.unreadNotifications ?? null}
           countsLoading={countsLoading}
           onPressNotifications={() => navigation.navigate("Notifications")}
-          onPressProfile={() => navigation.navigate("Profile")}
+          onPressProfile={() => openTab("Profile")}
         />
 
         {error ? (

@@ -162,7 +162,7 @@ export function MySpacesScreen({ navigation }: any) {
           <View style={styles.emptyContainer}>
             <Ionicons name="airplane-outline" size={48} color={colors.textMuted} />
             <Text style={styles.emptyTitle}>No spaces found</Text>
-            <Text style={styles.emptyHint}>You haven't published any spaces yet.</Text>
+            <Text style={styles.emptyHint}>You haven&apos;t published any spaces yet.</Text>
           </View>
         }
       />

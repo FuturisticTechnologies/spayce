@@ -32,7 +32,7 @@ export default async function AuditLogPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(logs ?? []).map((l: any) => (
+            {(logs ?? []).map((l) => (
               <tr key={l.id} className="hover:bg-gray-50">
                 <td className="px-4 py-3 font-mono text-xs text-gray-500">{l.admin_id.slice(0, 8)}…</td>
                 <td className="px-4 py-3 font-medium text-gray-800">{l.action.replace(/_/g, ' ')}</td>

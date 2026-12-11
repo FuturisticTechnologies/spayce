@@ -27,7 +27,7 @@ export default async function CatalogPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
-            {(products ?? []).map((p: any) => (
+            {(products ?? []).map((p) => (
               <CatalogRow key={p.id} product={p} />
             ))}
           </tbody>

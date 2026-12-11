@@ -1,0 +1,6 @@
+.idea/
+
+# Env files at any depth (keep committed templates)
+**/.env
+**/.env.*
+!**/.env.example

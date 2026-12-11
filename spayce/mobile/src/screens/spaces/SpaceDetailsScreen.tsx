@@ -177,7 +177,7 @@ export function SpaceDetailsScreen({ route, navigation }: any) {
                   </View>
 
                   {req.comments ? (
-                    <Text style={styles.reqComments}>"{req.comments}"</Text>
+                    <Text style={styles.reqComments}>&quot;{req.comments}&quot;</Text>
                   ) : null}
 
                   {req.status === 'open' && (
