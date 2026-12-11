@@ -1,0 +1,57 @@
+name: Web Admin CI
+
+on:
+  pull_request:
+    paths:
+      - 'spayce/web-admin/**'
+      - '.github/workflows/web-admin-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'spayce/web-admin/**'
+      - '.github/workflows/web-admin-ci.yml'
+
+concurrency:
+  group: web-admin-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: spayce/web-admin
+    env:
+      # Dummy values only - no secrets are used (the real service-role key is never exposed to CI).
+      SUPABASE_URL: https://dummy.supabase.co
+      SUPABASE_ANON_KEY: dummy-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: dummy-service-role-key
+      NEXT_PUBLIC_SUPABASE_URL: https://dummy.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
+      NEXT_TELEMETRY_DISABLED: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: spayce/web-admin/package-lock.json
+
+      - name: Cache Next.js build cache
+        uses: actions/cache@v4
+        with:
+          path: spayce/web-admin/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('spayce/web-admin/package-lock.json') }}-${{ hashFiles('spayce/web-admin/**/*.ts', 'spayce/web-admin/**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('spayce/web-admin/package-lock.json') }}-
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
