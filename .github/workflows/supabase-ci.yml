@@ -45,7 +45,7 @@ jobs:
         run: deno test --allow-env --allow-net --junit-path=deno-junit.xml spayce/supabase/functions
       - name: Upload JUnit report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: edge-functions-junit
           path: deno-junit.xml
