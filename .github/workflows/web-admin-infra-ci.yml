@@ -1,0 +1,60 @@
+name: Web Admin Infra CI
+
+# Pull requests only: read-only plan role, no environment secrets.
+on:
+  pull_request:
+    paths:
+      - 'spayce/infra/terraform/**'
+      - '.github/workflows/web-admin-infra-ci.yml'
+
+concurrency:
+  group: web-admin-infra-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive spayce/infra/terraform
+      - name: Checkov policy scan
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          config_file: spayce/infra/terraform/.checkov.yml
+          directory: spayce/infra/terraform
+
+  plan:
+    needs: policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # OIDC role assumption, no long-lived AWS keys
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [staging, production]
+    defaults:
+      run:
+        working-directory: spayce/infra/terraform/envs/${{ matrix.env }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: >
+          terraform init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+          -backend-config="dynamodb_table=${{ vars.TF_LOCK_TABLE }}"
+          -backend-config="encrypt=true"
+      - run: terraform validate
+      - name: Plan (fails the check if there is any unexpected change request)
+        run: terraform plan -input=false -lock-timeout=5m
