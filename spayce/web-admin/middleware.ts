@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextRequest, NextResponse } from 'next/server'
+import { log, traceIdFrom } from '@/lib/logger'
 
-export async function middleware(request: NextRequest) {
+async function authenticate(request: NextRequest) {
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -62,6 +63,19 @@ export async function middleware(request: NextRequest) {
   return response
 }
 
+export async function middleware(request: NextRequest) {
+  const started = Date.now()
+  const response = await authenticate(request)
+  log(response.status >= 500 ? 'error' : 'info', 'request', {
+    method: request.method,
+    path: request.nextUrl.pathname,
+    status: response.status,
+    duration_ms: Date.now() - started,
+    trace_id: traceIdFrom(request.headers),
+  })
+  return response
+}
+
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|api/health).*)'],
 }

@@ -1,0 +1,40 @@
+name: Deploy Web Admin
+
+# Trusted triggers only (never pull_request): deploy jobs hold environment secrets.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'spayce/web-admin/**'
+      - 'spayce/infra/terraform/**'
+      - '.github/workflows/web-admin-deploy.yml'
+      - '.github/workflows/web-admin-deploy-env.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-web-admin
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    uses: ./.github/workflows/web-admin-deploy-env.yml
+    with:
+      env: staging
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write
+
+  production:
+    needs: staging
+    # Required reviewers + main-only deployment branches are enforced on the production environment.
+    uses: ./.github/workflows/web-admin-deploy-env.yml
+    with:
+      env: production
+    secrets: inherit
+    permissions:
+      contents: read
+      id-token: write

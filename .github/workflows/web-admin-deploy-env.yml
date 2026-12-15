@@ -1,0 +1,97 @@
+name: Web Admin Deploy (environment)
+
+# Reusable: called by web-admin-deploy.yml once per environment.
+on:
+  workflow_call:
+    inputs:
+      env:
+        required: true
+        type: string
+    secrets:
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.env }}
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_DIR: spayce/infra/terraform/envs/${{ inputs.env }}
+      NAME: spayce-web-admin-${{ inputs.env }}
+      TF_VAR_supabase_service_role_key: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TF_VAR_slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
+      TF_INPUT: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Terraform init
+        working-directory: ${{ env.TF_DIR }}
+        run: >
+          terraform init
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+          -backend-config="dynamodb_table=${{ vars.TF_LOCK_TABLE }}"
+          -backend-config="encrypt=true"
+
+      # ECR repo and the image-tag parameter must exist before the image is pushed.
+      - name: Ensure ECR repository and image-tag parameter
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -auto-approve -lock-timeout=10m -target=module.ecr -target=module.service.aws_ssm_parameter.image_tag
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push image
+        working-directory: spayce/web-admin
+        run: |
+          REPO=$(terraform -chdir="$GITHUB_WORKSPACE/$TF_DIR" output -raw ecr_repository_url)
+          TFVARS="$GITHUB_WORKSPACE/$TF_DIR/terraform.tfvars"
+          SUPABASE_URL=$(sed -n 's/^supabase_url *= *"\(.*\)".*/\1/p' "$TFVARS")
+          SUPABASE_ANON_KEY=$(sed -n 's/^supabase_anon_key *= *"\(.*\)".*/\1/p' "$TFVARS")
+          if aws ecr describe-images --repository-name "$NAME" --image-ids imageTag="$GITHUB_SHA" >/dev/null 2>&1; then
+            echo "Image $GITHUB_SHA already in ECR"; exit 0
+          fi
+          docker build \
+            --build-arg NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" \
+            --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY" \
+            -t "$REPO:$GITHUB_SHA" .
+          docker push "$REPO:$GITHUB_SHA"
+
+      - name: Record previous and new image tag
+        id: tag
+        run: |
+          PREV=$(aws ssm get-parameter --name "/$NAME/image_tag" --query Parameter.Value --output text)
+          echo "prev=$PREV" >> "$GITHUB_OUTPUT"
+          aws ssm put-parameter --name "/$NAME/image_tag" --type String --overwrite --value "$GITHUB_SHA"
+
+      # Blocks until the ECS service is steady. Failed health checks trip the deployment
+      # circuit breaker, ECS rolls back to the previous task definition, and this step fails.
+      - name: Terraform apply
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -auto-approve -lock-timeout=10m
+
+      - name: Smoke test
+        working-directory: ${{ env.TF_DIR }}
+        run: curl --fail --retry 10 --retry-delay 6 --retry-all-errors "$(terraform output -raw url)/api/health"
+
+      - name: Re-sync Terraform to the rolled-back version
+        if: failure() && steps.tag.outputs.prev != ''
+        working-directory: ${{ env.TF_DIR }}
+        run: |
+          aws ssm put-parameter --name "/$NAME/image_tag" --type String --overwrite --value "${{ steps.tag.outputs.prev }}"
+          terraform apply -auto-approve -lock-timeout=10m

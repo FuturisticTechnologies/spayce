@@ -22,7 +22,8 @@ while IFS= read -r f; do
 done < <(grep -rliIE "service[_-]?role" "${EXCL[@]}" --include=*.ts --include=*.tsx spayce/web-admin)
 
 echo "4) CI workflows must never be given the service-role key as a secret"
-if grep -rnIE "secrets\.[A-Z0-9_]*SERVICE_?ROLE" .github/workflows; then
+# Allow-listed: the web-admin Terraform deploy job needs the key to seed the SSM SecureString (SPA-610).
+if grep -rnIE "secrets\.[A-Z0-9_]*SERVICE_?ROLE" .github/workflows | grep -v "^\.github/workflows/web-admin-deploy-env\.yml:"; then
   fail=1
 fi
 

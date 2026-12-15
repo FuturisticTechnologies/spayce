@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { log, traceIdFrom } from "../_shared/logger.ts";
 
 interface WalletResponse {
   success: boolean;
@@ -51,6 +52,7 @@ async function getWallet(req: Request): Promise<Response> {
   });
 
   if (error) {
+    log("wallet", "error", "wallet fetch failed", { status: 500, error: error.message, trace_id: traceIdFrom(req) });
     return new Response(JSON.stringify({ success: false, error: `Failed to fetch wallet: ${error.message}` }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
