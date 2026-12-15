@@ -26,6 +26,7 @@ jobs:
       TF_DIR: spayce/infra/terraform/envs/${{ inputs.env }}
       NAME: spayce-web-admin-${{ inputs.env }}
       TF_VAR_supabase_service_role_key: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      TF_VAR_slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
       TF_INPUT: '0'
     steps:
       - uses: actions/checkout@v4

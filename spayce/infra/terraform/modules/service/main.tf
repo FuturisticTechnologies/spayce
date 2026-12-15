@@ -16,6 +16,10 @@ variable "memory" {
   type    = number
   default = 1024
 }
+variable "log_retention_days" {
+  type    = number
+  default = 365
+}
 variable "supabase_url" { type = string }
 variable "supabase_anon_key" { type = string }
 variable "supabase_service_role_key" {
@@ -200,10 +204,16 @@ resource "aws_iam_role" "task" {
   assume_role_policy = data.aws_iam_policy_document.assume.json
 }
 
+# X-Ray: the ADOT sidecar exports web-admin OpenTelemetry traces
+resource "aws_iam_role_policy_attachment" "task_xray" {
+  role       = aws_iam_role.task.name
+  policy_arn = "arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess"
+}
+
 # ---- ECS ----
 resource "aws_cloudwatch_log_group" "this" {
   name              = "/ecs/${var.name}"
-  retention_in_days = 365
+  retention_in_days = var.log_retention_days
 }
 
 resource "aws_ecs_cluster" "this" {
@@ -222,25 +232,44 @@ resource "aws_ecs_task_definition" "this" {
   memory                   = var.memory
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.task.arn
-  container_definitions = jsonencode([{
-    name         = "web-admin"
-    image        = "${var.repository_url}:${data.aws_ssm_parameter.image_tag.value}"
-    essential    = true
-    portMappings = [{ containerPort = 3000 }]
-    environment = [
-      { name = "SUPABASE_URL", value = var.supabase_url },
-      { name = "SUPABASE_ANON_KEY", value = var.supabase_anon_key },
-    ]
-    secrets = [{ name = "SUPABASE_SERVICE_ROLE_KEY", valueFrom = aws_ssm_parameter.service_role_key.arn }]
-    logConfiguration = {
-      logDriver = "awslogs"
-      options = {
-        awslogs-group         = aws_cloudwatch_log_group.this.name
-        awslogs-region        = data.aws_region.current.name
-        awslogs-stream-prefix = "web-admin"
+  container_definitions = jsonencode([
+    {
+      name         = "web-admin"
+      image        = "${var.repository_url}:${data.aws_ssm_parameter.image_tag.value}"
+      essential    = true
+      portMappings = [{ containerPort = 3000 }]
+      environment = [
+        { name = "SUPABASE_URL", value = var.supabase_url },
+        { name = "SUPABASE_ANON_KEY", value = var.supabase_anon_key },
+        { name = "OTEL_SERVICE_NAME", value = "web-admin" },
+        { name = "OTEL_EXPORTER_OTLP_ENDPOINT", value = "http://localhost:4318" },
+        { name = "OTEL_EXPORTER_OTLP_PROTOCOL", value = "http/protobuf" },
+      ]
+      secrets = [{ name = "SUPABASE_SERVICE_ROLE_KEY", valueFrom = aws_ssm_parameter.service_role_key.arn }]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-region        = data.aws_region.current.name
+          awslogs-stream-prefix = "web-admin"
+        }
       }
-    }
-  }])
+    },
+    {
+      name      = "otel-collector"
+      image     = "public.ecr.aws/aws-observability/aws-otel-collector:latest"
+      essential = false
+      command   = ["--config=/etc/ecs/ecs-xray.yaml"]
+      logConfiguration = {
+        logDriver = "awslogs"
+        options = {
+          awslogs-group         = aws_cloudwatch_log_group.this.name
+          awslogs-region        = data.aws_region.current.name
+          awslogs-stream-prefix = "otel-collector"
+        }
+      }
+    },
+  ])
 }
 
 resource "aws_ecs_service" "this" {
@@ -274,6 +303,9 @@ resource "aws_ecs_service" "this" {
 }
 
 output "alb_dns_name" { value = aws_lb.this.dns_name }
+output "alb_arn_suffix" { value = aws_lb.this.arn_suffix }
+output "target_group_arn_suffix" { value = aws_lb_target_group.this.arn_suffix }
+output "log_group_name" { value = aws_cloudwatch_log_group.this.name }
 output "origin_secret" {
   value     = random_password.origin_secret.result
   sensitive = true

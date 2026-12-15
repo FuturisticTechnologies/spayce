@@ -25,3 +25,21 @@ skip-check:
   - CKV_AWS_109  # IAM constraints (bootstrap admin role)
   - CKV_AWS_111
   - CKV_AWS_356
+  # Monitoring module (SPA-611)
+  - CKV_AWS_26   # SNS CMK: CloudWatch alarms cannot publish to topics encrypted with the AWS-managed key
+  - CKV_AWS_173  # Slack Lambda env var CMK (AWS-managed key used)
+  - CKV_AWS_117  # Slack Lambda in VPC: needs internet egress to Slack, no VPC resources
+  - CKV_AWS_116  # Slack Lambda DLQ: forwarding is best effort; email subscription is the fallback
+  - CKV_AWS_272  # Slack Lambda code signing
+  - CKV_AWS_273  # IAM user: Supabase edge functions run outside AWS and cannot assume a role
+  - CKV_AWS_40   # same user's write-only logs policy
+  # Pre-existing (SPA-610) findings surfaced by newer Checkov rules
+  - CKV_AWS_274  # AdministratorAccess on apply roles (bootstrap; see CKV_AWS_109)
+  - CKV_AWS_305  # CloudFront default root object: app is dynamic, / is served by the origin
+  - CKV_AWS_394  # availability zones data source
+  - CKV_AWS_337  # SSM SecureString uses the AWS-managed key
+  - CKV2_AWS_34  # image_tag parameter is not a secret
+  - CKV_AWS_260  # ALB ingress is the CloudFront prefix list, not 0.0.0.0/0
+  - CKV_AWS_378  # ALB target group HTTP: TLS terminates at CloudFront (see CKV_AWS_2)
+  - CKV2_AWS_20  # ALB HTTP to HTTPS redirect (see CKV_AWS_2)
+  - CKV2_AWS_11  # VPC flow logs

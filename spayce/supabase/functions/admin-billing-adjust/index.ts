@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { log, traceIdFrom } from "../_shared/logger.ts";
 
 interface AdjustWalletRequest {
   target_user_id: string;
@@ -123,6 +124,7 @@ async function adjustWallet(req: Request): Promise<Response> {
   });
 
   if (error) {
+    log("admin-billing-adjust", "error", "wallet adjust failed", { status: 500, error: error.message, trace_id: traceIdFrom(req) });
     return new Response(JSON.stringify({ success: false, error: `Failed to adjust wallet: ${error.message}` }), {
       status: 500,
       headers: { "Content-Type": "application/json" },

@@ -30,6 +30,8 @@ jobs:
 
   plan:
     needs: policy
+    # Skipped (not validated) until the bootstrap stack exists and AWS_PLAN_ROLE_ARN is configured.
+    if: ${{ vars.AWS_PLAN_ROLE_ARN != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

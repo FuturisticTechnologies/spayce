@@ -66,22 +66,25 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 locals {
   oidc_arn = aws_iam_openid_connect_provider.github.arn
-  trust = { for k, subs in {
+  trust_subs = {
     plan       = ["repo:${var.github_repo}:pull_request"]
     staging    = ["repo:${var.github_repo}:environment:staging"]
     production = ["repo:${var.github_repo}:environment:production"]
-  } : k => jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Principal = { Federated = local.oidc_arn }
-      Action    = "sts:AssumeRoleWithWebIdentity"
-      Condition = {
-        StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
-        StringLike   = { "token.actions.githubusercontent.com:sub" = subs }
-      }
-    }]
-  }) }
+  }
+  trust = {
+    for k, subs in local.trust_subs : k => jsonencode({
+      Version = "2012-10-17"
+      Statement = [{
+        Effect    = "Allow"
+        Principal = { Federated = local.oidc_arn }
+        Action    = "sts:AssumeRoleWithWebIdentity"
+        Condition = {
+          StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
+          StringLike   = { "token.actions.githubusercontent.com:sub" = subs }
+        }
+      }]
+    })
+  }
 }
 
 # PR plans: read-only on infrastructure, plus state read and lock write.
